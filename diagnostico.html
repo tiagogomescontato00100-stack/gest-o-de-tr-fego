@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Gratuito — Gestão de Tráfego Pago</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0E1A;
+    --bg-alt:#0D1424;
+    --card:#111A2E;
+    --card-border:rgba(255,255,255,0.08);
+    --blue:#0668E1;
+    --blue-light:#4B9BFF;
+    --whats:#25D366;
+    --text:#F3F6FB;
+    --text-muted:#93A1B8;
+    --text-dim:#5B6884;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  h1,h2,h3{font-family:'Sora',sans-serif;letter-spacing:-0.02em;}
+  a{color:inherit;}
+  body::before{
+    content:"";
+    position:fixed;top:-20%;left:50%;
+    width:900px;height:900px;
+    background:radial-gradient(circle, rgba(6,104,225,0.16) 0%, rgba(6,104,225,0) 70%);
+    transform:translateX(-50%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  header{
+    padding:20px 24px;
+    display:flex;align-items:center;justify-content:space-between;
+    max-width:640px;margin:0 auto;width:100%;
+    position:relative;z-index:1;
+  }
+  .logo{font-family:'Sora',sans-serif;font-weight:700;font-size:1.05rem;}
+  .logo span{color:var(--blue-light);}
+  .back-link{font-size:0.85rem;color:var(--text-dim);display:flex;align-items:center;gap:6px;}
+  .back-link:hover{color:var(--text-muted);}
+
+  main{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px 24px 60px;
+    position:relative;z-index:1;
+  }
+
+  .diag-wrap{width:100%;max-width:560px;}
+
+  .progress-head{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .progress-tag{
+    font-family:'IBM Plex Mono',monospace;font-size:0.75rem;
+    color:var(--blue-light);text-transform:uppercase;letter-spacing:0.08em;
+  }
+  .progress-track{
+    height:6px;background:var(--card);border:1px solid var(--card-border);
+    border-radius:6px;overflow:hidden;margin-bottom:36px;
+  }
+  .progress-fill{
+    height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-light));
+    border-radius:6px;transition:width 0.35s ease;width:10%;
+  }
+
+  .step-card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:20px;
+    padding:38px 34px;
+    animation:fadeIn 0.35s ease;
+  }
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+  .step-title{font-size:1.35rem;font-weight:700;margin-bottom:8px;}
+  .step-hint{color:var(--text-muted);font-size:0.9rem;margin-bottom:26px;}
+
+  .text-field{
+    width:100%;background:#0B1220;border:1px solid var(--card-border);
+    border-radius:10px;padding:14px 16px;color:var(--text);
+    font-family:'Inter',sans-serif;font-size:1rem;outline:none;
+    transition:border-color 0.2s;margin-bottom:16px;
+  }
+  .text-field:focus{border-color:var(--blue-light);}
+  textarea.text-field{resize:vertical;min-height:90px;}
+
+  .choice-grid{display:flex;flex-direction:column;gap:12px;}
+  .choice-btn{
+    text-align:left;
+    background:#0B1220;
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:16px 18px;
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-size:0.96rem;
+    cursor:pointer;
+    transition:border-color 0.2s, background 0.2s, transform 0.15s;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .choice-btn:hover{border-color:var(--blue-light);background:#0D1B32;}
+  .choice-btn.selected{
+    border-color:var(--blue-light);
+    background:rgba(6,104,225,0.14);
+  }
+  .choice-btn .mark{
+    width:20px;height:20px;border-radius:50%;
+    border:2px solid var(--text-dim);
+    flex-shrink:0;margin-left:14px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.7rem;
+  }
+  .choice-btn.selected .mark{border-color:var(--blue-light);background:var(--blue-light);color:#fff;}
+
+  .nav-row{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:28px;
+  }
+  .btn-back{
+    background:transparent;border:1px solid var(--card-border);
+    color:var(--text-muted);padding:12px 20px;border-radius:9px;
+    font-size:0.9rem;cursor:pointer;font-family:'Inter',sans-serif;
+    transition:border-color 0.2s;
+  }
+  .btn-back:hover{border-color:var(--text-dim);}
+  .btn-back:disabled{opacity:0;pointer-events:none;}
+  .btn-next{
+    background:linear-gradient(135deg,var(--blue),var(--blue-light));
+    color:#fff;border:none;padding:13px 26px;border-radius:9px;
+    font-weight:700;font-size:0.95rem;cursor:pointer;
+    font-family:'Inter',sans-serif;
+    box-shadow:0 8px 22px rgba(6,104,225,0.3);
+    transition:transform 0.2s;
+  }
+  .btn-next:hover{transform:translateY(-1px);}
+  .btn-next:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+
+  .form-fine{font-size:0.78rem;color:var(--text-dim);margin-top:14px;text-align:center;}
+
+  /* success screen */
+  .success-card{
+    background:var(--card);border:1px solid var(--card-border);
+    border-radius:20px;padding:50px 34px;text-align:center;
+    animation:fadeIn 0.4s ease;
+  }
+  .success-icon{
+    width:64px;height:64px;border-radius:50%;
+    background:rgba(37,211,102,0.15);color:var(--whats);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.8rem;margin:0 auto 20px;
+  }
+  .success-card h2{font-size:1.4rem;margin-bottom:12px;}
+  .success-card p{color:var(--text-muted);font-size:0.96rem;max-width:400px;margin:0 auto;}
+  .success-card .home-link{
+    display:inline-block;margin-top:26px;color:var(--blue-light);
+    font-size:0.9rem;font-weight:600;
+  }
+
+  @media(max-width:480px){
+    .step-card{padding:30px 22px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">tráfego<span>local</span></div>
+  <a href="index.html" class="back-link">← voltar ao site</a>
+</header>
+
+<main>
+  <div class="diag-wrap" id="diagWrap">
+
+    <div id="formArea">
+      <div class="progress-head">
+        <span class="progress-tag" id="progressTag">Pergunta 1 de 10</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div class="step-card" id="stepCard">
+        <!-- conteúdo da etapa é renderizado via JS -->
+      </div>
+      <p class="form-fine">Suas respostas ficam só entre a gente. Nenhuma informação é compartilhada.</p>
+    </div>
+
+    <div class="success-card" id="successCard" style="display:none;">
+      <div class="success-icon">✓</div>
+      <h2>Parabéns pela iniciativa!</h2>
+      <p>Recebemos suas respostas. Vou analisar os dados do seu negócio e te chamar no WhatsApp com um diagnóstico e um plano personalizado pra sua empresa.</p>
+      <a href="index.html" class="home-link">← Voltar ao site</a>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  // ===== CONFIGURAÇÃO DE ENVIO =====
+  // Troque pelo link gerado na sua conta do Formspree (ex: "https://formspree.io/f/xxxxxxxx")
+  const FORMSPREE_ENDPOINT = "https://formspree.io/f/mzepvzdq";
+
+  const answers = {};
+
+  const steps = [
+    {
+      id: "empresa",
+      type: "text",
+      title: "Qual o nome da sua empresa?",
+      hint: "Como o seu negócio é conhecido.",
+      placeholder: "Nome da empresa",
+      key: "empresa"
+    },
+    {
+      id: "ramo",
+      type: "text",
+      title: "Qual o ramo de atuação?",
+      hint: "Ex: clínica, loja, restaurante, salão...",
+      placeholder: "Seu ramo de atuação",
+      key: "ramo"
+    },
+    {
+      id: "cidade",
+      type: "text",
+      title: "Em qual cidade ou região você atende?",
+      hint: "Onde estão os seus clientes.",
+      placeholder: "Cidade / região",
+      key: "cidade"
+    },
+    {
+      id: "instagram",
+      type: "text",
+      title: "Qual o Instagram do seu negócio?",
+      hint: "Cole o @ do perfil.",
+      placeholder: "@seunegocio",
+      key: "instagram"
+    },
+    {
+      id: "sabe_trafego",
+      type: "choice",
+      title: "Você sabe como funciona o tráfego pago?",
+      hint: "Sem certo ou errado aqui, é só pra eu entender seu ponto de partida.",
+      key: "sabe_trafego",
+      options: ["Sim", "Não"]
+    },
+    {
+      id: "ja_investiu",
+      type: "choice",
+      title: "Já chegou a investir em tráfego pago antes?",
+      hint: "Com outro profissional, agência ou por conta própria.",
+      key: "ja_investiu",
+      options: ["Sim", "Não"],
+      show: (a) => a.sabe_trafego === "Sim"
+    },
+    {
+      id: "faturamento",
+      type: "choice",
+      title: "Qual o faturamento mensal do seu negócio hoje?",
+      hint: "Isso me ajuda a calcular o investimento ideal em anúncios pro seu caso.",
+      key: "faturamento",
+      options: [
+        "Até R$ 5.000",
+        "R$ 5.000 a R$ 15.000",
+        "R$ 15.000 a R$ 30.000",
+        "R$ 30.000 a R$ 50.000",
+        "Acima de R$ 50.000",
+        "Prefiro não informar"
+      ]
+    },
+    {
+      id: "investimento",
+      type: "choice",
+      title: "Quanto você pretende investir por mês em tráfego pago?",
+      hint: "Uma faixa aproximada já ajuda bastante.",
+      key: "investimento",
+      options: [
+        "R$ 500 a R$ 1.000",
+        "R$ 1.000 a R$ 2.000",
+        "R$ 2.000 a R$ 3.000",
+        "Acima de R$ 3.000"
+      ]
+    },
+    {
+      id: "desafio",
+      type: "choice",
+      title: "Hoje, o que mais trava o crescimento do seu negócio?",
+      hint: "Escolha o que mais pesa no seu dia a dia.",
+      key: "desafio",
+      options: [
+        "Poucas pessoas conhecem minha marca na região",
+        "Poucos clientes/leads chegando até mim",
+        "Muita concorrência disputando o mesmo cliente",
+        "Dependo só de indicação, não tenho fluxo constante",
+        "Outro"
+      ]
+    },
+    {
+      id: "objetivo",
+      type: "choice",
+      title: "Qual o principal objetivo com o tráfego pago?",
+      hint: "O que mais importa pra você agora.",
+      key: "objetivo",
+      options: [
+        "Mais leads / contatos no WhatsApp",
+        "Mais visibilidade na minha região",
+        "Mais vendas e faturamento",
+        "Ainda não sei, quero entender melhor"
+      ]
+    },
+    {
+      id: "contato",
+      type: "contact",
+      title: "Pra fechar, seus dados de contato",
+      hint: "É assim que vou te chamar com o diagnóstico personalizado.",
+      key: "contato"
+    }
+  ];
+
+  let currentStepId = steps[0].id;
+
+  function getVisibleSteps(){
+    return steps.filter(s => !s.show || s.show(answers));
+  }
+
+  function render(){
+    const visible = getVisibleSteps();
+    const idx = visible.findIndex(s => s.id === currentStepId);
+    const step = visible[idx];
+
+    document.getElementById('progressTag').textContent = `Pergunta ${idx+1} de ${visible.length}`;
+    document.getElementById('progressFill').style.width = `${((idx+1)/visible.length)*100}%`;
+
+    const card = document.getElementById('stepCard');
+    card.innerHTML = "";
+
+    const title = document.createElement('h2');
+    title.className = 'step-title';
+    title.textContent = step.title;
+    card.appendChild(title);
+
+    if(step.hint){
+      const hint = document.createElement('p');
+      hint.className = 'step-hint';
+      hint.textContent = step.hint;
+      card.appendChild(hint);
+    }
+
+    let nextBtn;
+
+    if(step.type === 'text'){
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'text-field';
+      input.placeholder = step.placeholder;
+      input.value = answers[step.key] || "";
+      card.appendChild(input);
+      setTimeout(()=>input.focus(), 50);
+
+      const row = buildNavRow(idx, () => {
+        answers[step.key] = input.value.trim();
+        goNext();
+      });
+      nextBtn = row.nextBtn;
+      nextBtn.disabled = input.value.trim() === "";
+      input.addEventListener('input', () => {
+        nextBtn.disabled = input.value.trim() === "";
+      });
+      input.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter' && !nextBtn.disabled) row.onNext();
+      });
+      card.appendChild(row.el);
+    }
+
+    if(step.type === 'contact'){
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.className = 'text-field';
+      nameInput.placeholder = 'Seu nome';
+      nameInput.value = (answers.contato_nome) || "";
+      card.appendChild(nameInput);
+
+      const waInput = document.createElement('input');
+      waInput.type = 'tel';
+      waInput.className = 'text-field';
+      waInput.placeholder = 'WhatsApp com DDD';
+      waInput.value = (answers.contato_whatsapp) || "";
+      card.appendChild(waInput);
+
+      const msgInput = document.createElement('textarea');
+      msgInput.className = 'text-field';
+      msgInput.placeholder = 'Quer contar mais alguma coisa? (opcional)';
+      msgInput.value = answers.contato_mensagem || "";
+      card.appendChild(msgInput);
+
+      setTimeout(()=>nameInput.focus(), 50);
+
+      const checkValid = () => nameInput.value.trim() !== "" && waInput.value.trim() !== "";
+
+      const row = buildNavRow(idx, () => {
+        answers.contato_nome = nameInput.value.trim();
+        answers.contato_whatsapp = waInput.value.trim();
+        answers.contato_mensagem = msgInput.value.trim();
+        submitDiagnostico();
+      }, true);
+      nextBtn = row.nextBtn;
+      nextBtn.disabled = !checkValid();
+      [nameInput, waInput].forEach(inp => inp.addEventListener('input', () => {
+        nextBtn.disabled = !checkValid();
+      }));
+      card.appendChild(row.el);
+    }
+
+    if(step.type === 'choice'){
+      const grid = document.createElement('div');
+      grid.className = 'choice-grid';
+
+      step.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn' + (answers[step.key] === opt ? ' selected' : '');
+        btn.innerHTML = `<span>${opt}</span><span class="mark">${answers[step.key] === opt ? '✓' : ''}</span>`;
+        btn.addEventListener('click', () => {
+          answers[step.key] = opt;
+          setTimeout(() => goNext(), 250);
+          grid.querySelectorAll('.choice-btn').forEach(b => {
+            b.classList.remove('selected');
+            b.querySelector('.mark').textContent = '';
+          });
+          btn.classList.add('selected');
+          btn.querySelector('.mark').textContent = '✓';
+        });
+        grid.appendChild(btn);
+      });
+      card.appendChild(grid);
+
+      const row = buildNavRow(idx, null);
+      row.nextBtn.style.display = 'none';
+      card.appendChild(row.el);
+    }
+  }
+
+  function buildNavRow(idx, onNext, isLast){
+    const row = document.createElement('div');
+    row.className = 'nav-row';
+
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'btn-back';
+    backBtn.textContent = '← Voltar';
+    backBtn.disabled = idx === 0;
+    backBtn.addEventListener('click', goBack);
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'btn-next';
+    nextBtn.textContent = isLast ? 'Quero meu diagnóstico →' : 'Próximo →';
+    if(onNext) nextBtn.addEventListener('click', onNext);
+
+    row.appendChild(backBtn);
+    row.appendChild(nextBtn);
+
+    return { el: row, nextBtn, onNext };
+  }
+
+  function goNext(){
+    const visible = getVisibleSteps();
+    const idx = visible.findIndex(s => s.id === currentStepId);
+    if(idx < visible.length - 1){
+      currentStepId = visible[idx+1].id;
+      render();
+    }
+  }
+
+  function goBack(){
+    const visible = getVisibleSteps();
+    const idx = visible.findIndex(s => s.id === currentStepId);
+    if(idx > 0){
+      currentStepId = visible[idx-1].id;
+      render();
+    }
+  }
+
+  async function submitDiagnostico(){
+    document.getElementById('formArea').style.display = 'none';
+    document.getElementById('successCard').style.display = 'block';
+
+    if(FORMSPREE_ENDPOINT && FORMSPREE_ENDPOINT.startsWith('http')){
+      try{
+        await fetch(FORMSPREE_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify(answers)
+        });
+      }catch(err){
+        console.error('Erro ao enviar diagnóstico:', err);
+      }
+    }
+  }
+
+  render();
+</script>
+
+</body>
+</html>
